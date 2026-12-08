@@ -20,6 +20,11 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Also update indirect dependencies in uv.lock. The default (direct only)
+    # never bumps packages pulled in by dev tools, so pins like virtualenv and
+    # urllib3 sat for a year and collected security alerts.
+    allow:
+      - dependency-type: "all"
     groups:
       python:
         patterns: ["*"]
