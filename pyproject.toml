@@ -118,8 +118,8 @@ wheel.packages = ["python/rclib"]
 # surfaced regardless of this setting (scikit-build-core raises with the full
 # compiler/ninja error), so verbose=false yields clean output for routine
 # `uv run python ...` while still showing real errors. Enabling it would instead
-# dump the bundled-Eigen header install log on every import, including no-op
-# rebuilds. Flip to true temporarily if you need to watch a slow recompile.
+# print the build and install log on every import, including no-op rebuilds.
+# Flip to true temporarily if you need to watch a slow recompile.
 editable.verbose = false
 
 # Rebuild the project when the package is imported.

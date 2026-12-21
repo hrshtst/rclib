@@ -15,6 +15,9 @@ enable_testing()
 add_subdirectory(cpp_core/third_party/catch2)
 set(PYBIND11_FINDPYTHON NEW)
 add_subdirectory(cpp_core/third_party/pybind11)
+# Eigen is header-only and compiled into the extension, so nothing needs it at runtime. Its install rules would put
+# several hundred headers into every wheel (site-packages/include/eigen3).
+set(EIGEN_INSTALL OFF)
 add_subdirectory(cpp_core/third_party/eigen)
 
 # Add the C++ core subdirectory
