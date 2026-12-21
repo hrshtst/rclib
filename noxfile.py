@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import os
+import tomllib
+from pathlib import Path
 
 import nox
 
@@ -15,6 +17,16 @@ PYTHON_VERSIONS = ["3.12", "3.13", "3.14", "3.15"]
 nox.options.sessions = ["lint", "type_check", "tests"]
 nox.options.default_venv_backend = "uv|virtualenv"
 nox.options.reuse_existing_virtualenvs = True
+
+
+def locked_version(package: str) -> str:
+    """Return the version of `package` recorded in uv.lock."""
+    lock = tomllib.loads(Path(__file__).with_name("uv.lock").read_text(encoding="utf-8"))
+    versions = {entry["version"] for entry in lock["package"] if entry["name"] == package}
+    if len(versions) != 1:
+        msg = f"expected exactly one locked version of {package}, found {sorted(versions)}"
+        raise ValueError(msg)
+    return versions.pop()
 
 
 @nox.session(venv_backend="none")
@@ -34,9 +46,9 @@ def dev(session: nox.Session) -> None:
 @nox.session(python="3.12", reuse_venv=True)
 def lint(session: nox.Session) -> None:
     """Run linting checks."""
-    # Pin ruff to the version locked in uv.lock: an unpinned install drifts to
-    # the latest release, whose newly added rules fail `select = ["ALL"]`.
-    session.install("ruff==0.17.6", "shellcheck-py", "cmakelang", "PyYAML")
+    # Use the ruff version locked in uv.lock: an unpinned install drifts to the
+    # latest release, whose newly added rules fail `select = ["ALL"]`.
+    session.install(f"ruff=={locked_version('ruff')}", "shellcheck-py", "cmakelang", "PyYAML")
     session.run("ruff", "check", ".")
     session.run("ruff", "format", "--check", ".")
     session.run("shellcheck", "scripts/bump_version.sh", "docs/development/reports/generate_pdf.sh")

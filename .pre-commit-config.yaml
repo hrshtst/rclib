@@ -15,9 +15,9 @@
 ci:
   autoupdate_commit_msg: "chore: update pre-commit hooks"
   autofix_commit_msg: "style: pre-commit fixes"
-  # pytest-coverage is pre-push only and needs uv + the built extension, which
-  # pre-commit.ci doesn't have. Skip it there (the real gate runs in GitHub CI).
-  skip: [pytest-coverage]
+  # These hooks need uv (and pytest-coverage the built extension), which
+  # pre-commit.ci doesn't have. Skip them there (the real gate runs in GitHub CI).
+  skip: [ruff-check, ruff-format, pytest-coverage]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -35,14 +35,25 @@ repos:
       - id: check-symlinks
       - id: debug-statements
 
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.6 # Keep in sync with the ruff version locked in uv.lock
+  # Run ruff from the project environment instead of astral-sh/ruff-pre-commit, whose
+  # `rev` would have to be bumped by hand whenever Dependabot updates uv.lock.
+  # --frozen uses the locked version and never rewrites uv.lock during a commit.
+  - repo: local
     hooks:
       # Run the linter and apply fixes
       - id: ruff-check
-        args: [--fix, --exit-non-zero-on-fix, --config=pyproject.toml]
+        name: ruff check
+        entry: uv run --frozen ruff check --force-exclude --fix --exit-non-zero-on-fix --config=pyproject.toml
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
       # Run the formatter
       - id: ruff-format
+        name: ruff format
+        entry: uv run --frozen ruff format --force-exclude
+        language: system
+        types_or: [python, pyi, jupyter]
+        require_serial: true
         exclude: ^(docs)
         files: \.py$
 
